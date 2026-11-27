@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Política de Privacidad • Gonza Connect</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <style>
+    :root {
+      --bg-black: #000000;
+      --glass-bg: rgba(24, 24, 28, 0.72);
+      --glass-card: rgba(255, 255, 255, 0.06);
+      --glass-border: rgba(255, 255, 255, 0.14);
+      --text-primary: #ffffff;
+      --text-secondary: #8e8e93;
+      --cyan: #00f2fe;
+      --pink: #ff0050;
+      --blur: blur(28px) saturate(190%);
+      --radius-xl: 28px;
+      --radius-lg: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    body {
+      min-height: 100dvh;
+      background: var(--bg-black);
+      color: var(--text-primary);
+      display: flex;
+      justify-content: center;
+      padding: 20px 14px 36px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    .ambient {
+      position: fixed;
+      width: 320px;
+      height: 320px;
+      border-radius: 50%;
+      filter: blur(95px);
+      opacity: 0.35;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .ambient-cyan {
+      background: var(--cyan);
+      top: -80px;
+      left: -80px;
+    }
+    .ambient-pink {
+      background: var(--pink);
+      bottom: -80px;
+      right: -80px;
+    }
+
+    .doc-shell {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 680px;
+      background: var(--glass-bg);
+      backdrop-filter: var(--blur);
+      -webkit-backdrop-filter: var(--blur);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-xl);
+      padding: 24px 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .top-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--cyan);
+      text-decoration: none;
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+
+    .doc-tag {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: var(--glass-card);
+      border: 1px solid var(--glass-border);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    h1 {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.4px;
+    }
+
+    .updated {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+    }
+
+    .card {
+      background: var(--glass-card);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .card h2 {
+      font-size: 15.5px;
+      font-weight: 600;
+      color: #ffffff;
+    }
+
+    .card p, .card li {
+      font-size: 13.5px;
+      color: #d1d1d6;
+      line-height: 1.55;
+    }
+
+    .card ul {
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .footer {
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-secondary);
+      padding-top: 6px;
+    }
+
+    .footer a {
+      color: var(--cyan);
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient ambient-cyan"></div>
+  <div class="ambient ambient-pink"></div>
+
+  <main class="doc-shell">
+    <div class="top-nav">
+      <a href="./index.html" class="back-link">
+        <i class="fa-solid fa-chevron-left"></i>
+        <span>Volver al acceso</span>
+      </a>
+      <span class="doc-tag">LEGAL • PRIVACIDAD</span>
+    </div>
+
+    <div>
+      <h1>Política de Privacidad</h1>
+      <p class="updated">Aplicación: Gonza Connect • Última actualización: noviembre de 2026</p>
+    </div>
+
+    <div class="card">
+      <h2>1. Información que recopilamos</h2>
+      <p>
+        Cuando decides conectar tu cuenta mediante TikTok Login Kit, accedemos únicamente a los datos básicos de perfil y métricas autorizados expresamente por ti según los permisos seleccionados (como identificador de cuenta, nombre visible, avatar, biografía y estadísticas públicas del perfil).
+      </p>
+    </div>
+
+    <div class="card">
+      <h2>2. Cómo usamos los datos</h2>
+      <ul>
+        <li>Vincular tu cuenta de TikTok para habilitar el acceso y mostrar tu información dentro de la interfaz.</li>
+        <li>Mantener el estado de sesión y preferencias locales en tu dispositivo mediante almacenamiento local del navegador.</li>
+        <li>No vendemos, alquilamos ni compartimos tu información personal con terceros con fines publicitarios.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2>3. Almacenamiento y seguridad</h2>
+      <p>
+        Las credenciales secretas de aplicación se gestionan exclusivamente del lado del servidor cuando se realiza el intercambio de autorización. En el navegador solo se conservan datos necesarios para la visualización del perfil y el flujo de acceso.
+      </p>
+    </div>
+
+    <div class="card">
+      <h2>4. Revocación y eliminación de datos</h2>
+      <p>
+        Puedes desvincular tu cuenta o borrar los datos almacenados localmente en cualquier momento desde la interfaz de la aplicación o cerrando sesión, así como revocar el acceso de la aplicación desde los ajustes de seguridad de tu cuenta de TikTok.
+      </p>
+    </div>
+
+    <div class="footer">
+      Consulta también nuestros <a href="./terms.html">Términos de servicio</a>.
+    </div>
+  </main>
+</body>
+</html>

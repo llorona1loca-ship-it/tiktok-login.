@@ -1,0 +1,1146 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>TikTok Gate & Login • iOS Style</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <style>
+    :root {
+      --bg-black: #000000;
+      --glass-bg: rgba(24, 24, 28, 0.68);
+      --glass-card: rgba(255, 255, 255, 0.07);
+      --glass-border: rgba(255, 255, 255, 0.14);
+      --input-bg: rgba(120, 120, 128, 0.24);
+      --text-primary: #ffffff;
+      --text-secondary: #8e8e93;
+      --cyan: #00f2fe;
+      --pink: #ff0050;
+      --ok: #30d158;
+      --warn: #ff9f0a;
+      --err: #ff453a;
+      --blur: blur(28px) saturate(190%);
+      --radius-xl: 28px;
+      --radius-lg: 18px;
+      --radius-md: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      min-height: 100dvh;
+      background: var(--bg-black);
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    .ambient {
+      position: fixed;
+      width: 340px;
+      height: 340px;
+      border-radius: 50%;
+      filter: blur(95px);
+      opacity: 0.42;
+      pointer-events: none;
+      z-index: 0;
+      animation: drift 11s ease-in-out infinite alternate;
+    }
+    .ambient-cyan {
+      background: var(--cyan);
+      top: -90px;
+      left: -80px;
+    }
+    .ambient-pink {
+      background: var(--pink);
+      bottom: -90px;
+      right: -80px;
+      animation-delay: -5.5s;
+    }
+
+    @keyframes drift {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(36px, 44px) scale(1.14); }
+    }
+
+    .toast {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translate(-50%, -140%);
+      background: rgba(38, 38, 42, 0.94);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--glass-border);
+      color: var(--text-primary);
+      padding: 11px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.65);
+      z-index: 300;
+      opacity: 0;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+      max-width: calc(100vw - 32px);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .toast.show {
+      transform: translate(-50%, 0);
+      opacity: 1;
+    }
+
+    .phone-shell {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 420px;
+      min-height: 690px;
+      max-height: 92dvh;
+      background: var(--glass-bg);
+      backdrop-filter: var(--blur);
+      -webkit-backdrop-filter: var(--blur);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-xl);
+      box-shadow:
+        0 28px 70px rgba(0, 0, 0, 0.85),
+        inset 0 1px 0 rgba(255, 255, 255, 0.18);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 18px 8px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .step-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+    .pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid transparent;
+      transition: all 0.25s ease;
+    }
+    .pill.active {
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.14);
+      border-color: rgba(255, 255, 255, 0.22);
+    }
+    .pill.done {
+      color: var(--ok);
+      border-color: rgba(48, 209, 88, 0.35);
+    }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 12px;
+      border: 1px solid var(--glass-border);
+      background: var(--glass-card);
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.18s ease;
+    }
+    .icon-btn:active {
+      transform: scale(0.94);
+    }
+
+    .views-stage {
+      position: relative;
+      flex: 1;
+      overflow-y: auto;
+      scrollbar-width: none;
+    }
+    .views-stage::-webkit-scrollbar {
+      display: none;
+    }
+
+    .screen {
+      display: none;
+      padding: 22px 22px 26px;
+      flex-direction: column;
+      gap: 18px;
+      animation: screenIn 0.42s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .screen.active {
+      display: flex;
+    }
+
+    @keyframes screenIn {
+      from {
+        opacity: 0;
+        transform: translateY(14px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .hero {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .tt-badge {
+      width: 64px;
+      height: 64px;
+      border-radius: 20px;
+      background: #09090b;
+      border: 1px solid var(--glass-border);
+      display: grid;
+      place-items: center;
+      font-size: 31px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+      margin-bottom: 4px;
+    }
+    .tt-badge i {
+      text-shadow: -2px -1px 0 var(--cyan), 2px 1px 0 var(--pink);
+    }
+    .hero h1 {
+      font-size: 23px;
+      font-weight: 700;
+      letter-spacing: -0.4px;
+    }
+    .hero p {
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      line-height: 1.45;
+      max-width: 330px;
+    }
+
+    .info-card {
+      background: var(--glass-card);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 12.5px;
+      color: #d1d1d6;
+    }
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .info-row span:first-child {
+      color: var(--text-secondary);
+    }
+    .mono-chip {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 3px 8px;
+      border-radius: 8px;
+      color: var(--cyan);
+      max-width: 210px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .field-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .field-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 5px;
+      display: block;
+    }
+    .input-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .input-box > i {
+      position: absolute;
+      left: 15px;
+      color: var(--text-secondary);
+      font-size: 15px;
+      pointer-events: none;
+    }
+    .ios-input {
+      width: 100%;
+      height: 50px;
+      background: var(--input-bg);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: var(--radius-md);
+      padding: 0 42px 0 42px;
+      color: var(--text-primary);
+      font-size: 15px;
+      outline: none;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+    .ios-input:focus {
+      background: rgba(120, 120, 128, 0.34);
+      border-color: rgba(255, 255, 255, 0.38);
+    }
+    .ios-input[readonly] {
+      opacity: 0.84;
+      cursor: default;
+    }
+    .toggle-eye {
+      position: absolute;
+      right: 12px;
+      background: none;
+      border: none;
+      color: var(--text-secondary);
+      cursor: pointer;
+      padding: 6px;
+      font-size: 14px;
+    }
+
+    .btn {
+      width: 100%;
+      height: 52px;
+      border-radius: 16px;
+      border: none;
+      font-size: 15.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: transform 0.16s ease, opacity 0.2s ease;
+    }
+    .btn:active {
+      transform: scale(0.97);
+    }
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+    .btn-tiktok {
+      background: #09090b;
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.55);
+    }
+    .btn-tiktok i {
+      font-size: 18px;
+      text-shadow: -1.5px -1px 0 var(--cyan), 1.5px 1px 0 var(--pink);
+    }
+    .btn-primary {
+      background: #ffffff;
+      color: #000000;
+    }
+    .btn-ghost {
+      background: var(--glass-card);
+      color: var(--text-primary);
+      border: 1px solid var(--glass-border);
+      height: 44px;
+      font-size: 14px;
+    }
+    .btn-danger {
+      background: rgba(255, 69, 58, 0.16);
+      color: var(--err);
+      border: 1px solid rgba(255, 69, 58, 0.32);
+    }
+
+    .linked-banner {
+      background: rgba(48, 209, 88, 0.1);
+      border: 1px solid rgba(48, 209, 88, 0.32);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13px;
+    }
+    .linked-banner .user-tag {
+      font-weight: 700;
+      color: #ffffff;
+    }
+    .linked-banner .mode-pill {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--cyan);
+    }
+
+    .profile-box {
+      background: var(--glass-card);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .profile-head {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .avatar-wrap {
+      position: relative;
+      width: 64px;
+      height: 64px;
+      flex-shrink: 0;
+    }
+    .avatar-wrap img {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--cyan);
+      background: #1c1c1e;
+    }
+    .verified-dot {
+      position: absolute;
+      right: -1px;
+      bottom: -1px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--cyan);
+      color: #000;
+      display: grid;
+      place-items: center;
+      font-size: 10px;
+      border: 2px solid #141416;
+    }
+    .profile-meta h2 {
+      font-size: 17px;
+      font-weight: 700;
+    }
+    .profile-meta .handle {
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+    .bio-text {
+      font-size: 13px;
+      color: #d1d1d6;
+      line-height: 1.45;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .stat-cell {
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 14px;
+      padding: 10px 6px;
+      text-align: center;
+    }
+    .stat-val {
+      font-size: 15px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+    .stat-lbl {
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      z-index: 200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .modal-backdrop.open {
+      display: flex;
+    }
+    .modal-card {
+      width: 100%;
+      max-width: 380px;
+      background: #18181b;
+      border: 1px solid var(--glass-border);
+      border-radius: 22px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85);
+    }
+    .modal-card h3 {
+      font-size: 17px;
+      font-weight: 700;
+    }
+    .modal-card p {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .footer-note {
+      text-align: center;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      line-height: 1.4;
+    }
+    .link-btn {
+      background: none;
+      border: none;
+      color: var(--cyan);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="ambient ambient-cyan"></div>
+  <div class="ambient ambient-pink"></div>
+
+  <div class="toast" id="toast">
+    <i class="fa-solid fa-circle-info" id="toastIcon"></i>
+    <span id="toastText">Mensaje</span>
+  </div>
+
+  <main class="phone-shell">
+    <header class="top-bar">
+      <div class="step-pills">
+        <span class="pill active" id="pill1">1. TikTok</span>
+        <span class="pill" id="pill2">2. Login</span>
+        <span class="pill" id="pill3">3. Panel</span>
+      </div>
+      <button class="icon-btn" id="openConfigBtn" title="Configurar Redirect / Backend">
+        <i class="fa-solid fa-sliders"></i>
+      </button>
+    </header>
+
+    <div class="views-stage">
+      <!-- PANTALLA 1: REGISTRO CON UN SOLO CLIC -->
+      <section class="screen active" id="screenRegister">
+        <div class="hero">
+          <div class="tt-badge"><i class="fa-brands fa-tiktok"></i></div>
+          <h1>Continuar con TikTok</h1>
+          <p>Autoriza tu cuenta en un solo clic para desbloquear la segunda interfaz de inicio de sesión.</p>
+        </div>
+
+        <div class="info-card">
+          <div class="info-row">
+            <span>Client Key</span>
+            <span class="mono-chip" id="displayClientKey">IPO46mmcRmrKmPK2fAqfT5sAF8j4l1to</span>
+          </div>
+          <div class="info-row">
+            <span>Redirect URI</span>
+            <span class="mono-chip" id="displayRedirectUri">-</span>
+          </div>
+          <div class="info-row">
+            <span>Exchange API</span>
+            <span class="mono-chip" id="displayExchangeUrl">No configurado</span>
+          </div>
+        </div>
+
+        <div class="field-stack">
+          <button type="button" class="btn btn-tiktok" id="btnOneClickTikTok">
+            <i class="fa-brands fa-tiktok"></i>
+            <span>Continuar con TikTok</span>
+          </button>
+
+          <button type="button" class="btn btn-ghost" id="btnTestLocalGate">
+            <i class="fa-solid fa-flask"></i>
+            <span>Probar flujo sin servidor (Demo)</span>
+          </button>
+        </div>
+
+        <p class="footer-note">
+          Al pulsar en <strong>Continuar con TikTok</strong> serás redirigido a TikTok para aprobar los permisos de tu cuenta.
+        </p>
+      </section>
+
+      <!-- PANTALLA 2: LOGIN PRINCIPAL (DESBLOQUEADA TRAS VINCULAR TIKTOK) -->
+      <section class="screen" id="screenLogin">
+        <div class="hero">
+          <div class="tt-badge"><i class="fa-solid fa-lock-open"></i></div>
+          <h1>Iniciar Sesión</h1>
+          <p>Cuenta de TikTok vinculada. Ingresa tu contraseña para abrir el panel.</p>
+        </div>
+
+        <div class="linked-banner">
+          <div>
+            <div style="font-size:11px; color:var(--text-secondary);">Cuenta autorizada</div>
+            <div class="user-tag" id="loginLinkedUser">@usuario</div>
+          </div>
+          <span class="mode-pill" id="loginSourceBadge">OAuth</span>
+        </div>
+
+        <div class="field-stack">
+          <div>
+            <label class="field-label" for="loginUserField">Usuario / ID vinculado</label>
+            <div class="input-box">
+              <i class="fa-solid fa-user"></i>
+              <input type="text" id="loginUserField" class="ios-input" readonly />
+            </div>
+          </div>
+
+          <div>
+            <label class="field-label" for="loginPassword">Contraseña del sistema</label>
+            <div class="input-box">
+              <i class="fa-solid fa-key"></i>
+              <input
+                type="password"
+                id="loginPassword"
+                class="ios-input"
+                placeholder="Escribe tu contraseña"
+              />
+              <button type="button" class="toggle-eye" id="togglePassBtn" aria-label="Mostrar contraseña">
+                <i class="fa-solid fa-eye"></i>
+              </button>
+            </div>
+          </div>
+
+          <button type="button" class="btn btn-primary" id="btnDoLogin">
+            <span>Entrar al sistema</span>
+            <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
+
+        <div style="text-align:center;">
+          <button type="button" class="link-btn" id="btnSwitchAccount">
+            Cambiar cuenta de TikTok / Volver al inicio
+          </button>
+        </div>
+      </section>
+
+      <!-- PANTALLA 3: PANEL DE PERFIL TRAS LOGIN -->
+      <section class="screen" id="screenDashboard">
+        <div class="hero">
+          <h1>Perfil Conectado</h1>
+          <p>Sesión activa en la interfaz protegida.</p>
+        </div>
+
+        <div class="profile-box">
+          <div class="profile-head">
+            <div class="avatar-wrap">
+              <img id="dashAvatar" src="" alt="Avatar de perfil" />
+              <span class="verified-dot" id="dashVerified" title="Verificado">
+                <i class="fa-solid fa-check"></i>
+              </span>
+            </div>
+            <div class="profile-meta">
+              <h2 id="dashNickname">Nombre</h2>
+              <div class="handle" id="dashHandle">@usuario</div>
+            </div>
+          </div>
+
+          <p class="bio-text" id="dashBio">Biografía del perfil.</p>
+
+          <div class="stats-grid">
+            <div class="stat-cell">
+              <div class="stat-val" id="dashFollowing">0</div>
+              <div class="stat-lbl">Siguiendo</div>
+            </div>
+            <div class="stat-cell">
+              <div class="stat-val" id="dashFollowers">0</div>
+              <div class="stat-lbl">Seguidores</div>
+            </div>
+            <div class="stat-cell">
+              <div class="stat-val" id="dashLikes">0</div>
+              <div class="stat-lbl">Me gusta</div>
+            </div>
+          </div>
+        </div>
+
+        <button type="button" class="btn btn-danger" id="btnLogout">
+          <i class="fa-solid fa-right-from-bracket"></i>
+          <span>Cerrar sesión (volver al login)</span>
+        </button>
+      </section>
+    </div>
+  </main>
+
+  <!-- MODAL DE AJUSTES OAUTH -->
+  <div class="modal-backdrop" id="configModal">
+    <div class="modal-card">
+      <h3>Ajustes de TikTok Login Kit</h3>
+      <p>
+        Asegúrate de registrar en TikTok for Developers exactamente esta <strong>Redirect URI</strong> (debe coincidir con la app). El <strong>Exchange URL</strong> es tu servidor que recibe <code style="color:#fff">{ code, code_verifier, redirect_uri }</code> y devuelve los datos de <code style="color:#fff">/v2/user/info/</code>.
+      </p>
+
+      <div>
+        <label class="field-label" for="cfgRedirectUri">Redirect URI</label>
+        <input type="url" id="cfgRedirectUri" class="ios-input" style="padding: 0 14px;" />
+      </div>
+
+      <div>
+        <label class="field-label" for="cfgExchangeUrl">Endpoint Backend Exchange (opcional)</label>
+        <input
+          type="url"
+          id="cfgExchangeUrl"
+          class="ios-input"
+          style="padding: 0 14px;"
+          placeholder="https://tu-backend.com/api/tiktok/exchange"
+        />
+      </div>
+
+      <div>
+        <label class="field-label" for="cfgScope">Scopes</label>
+        <input type="text" id="cfgScope" class="ios-input" style="padding: 0 14px;" />
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" id="closeConfigBtn">Cancelar</button>
+        <button type="button" class="btn btn-primary" id="saveConfigBtn" style="height:44px; font-size:14px;">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const TIKTOK_CLIENT_KEY = 'IPO46mmcRmrKmPK2fAqfT5sAF8j4l1to';
+    const AUTH_URL = 'https://www.tiktok.com/v2/auth/authorize/';
+
+    const KEYS = {
+      user: 'tt_oauth_user_v1',
+      profile: 'tt_oauth_profile_v1',
+      redirectUri: 'tt_oauth_redirect_uri_v1',
+      exchangeUrl: 'tt_oauth_exchange_url_v1',
+      scope: 'tt_oauth_scope_v1',
+      state: 'tt_oauth_state_temp',
+      verifier: 'tt_oauth_verifier_temp'
+    };
+
+    const defaultRedirect = (() => {
+      const origin = window.location.origin;
+      const path = window.location.pathname || '/';
+      if (origin && origin.startsWith('http')) {
+        return origin + path;
+      }
+      return 'https://tu-dominio.com/auth/callback';
+    })();
+
+    const state = {
+      user: localStorage.getItem(KEYS.user) || '',
+      profile: (() => {
+        try {
+          return JSON.parse(localStorage.getItem(KEYS.profile) || 'null');
+        } catch {
+          return null;
+        }
+      })(),
+      redirectUri: localStorage.getItem(KEYS.redirectUri) || defaultRedirect,
+      exchangeUrl: localStorage.getItem(KEYS.exchangeUrl) || '',
+      scope: localStorage.getItem(KEYS.scope) || 'user.info.basic,user.info.profile,user.info.stats',
+      loggedIn: false
+    };
+
+    const el = {
+      toast: document.getElementById('toast'),
+      toastIcon: document.getElementById('toastIcon'),
+      toastText: document.getElementById('toastText'),
+      pill1: document.getElementById('pill1'),
+      pill2: document.getElementById('pill2'),
+      pill3: document.getElementById('pill3'),
+      screenRegister: document.getElementById('screenRegister'),
+      screenLogin: document.getElementById('screenLogin'),
+      screenDashboard: document.getElementById('screenDashboard'),
+      displayClientKey: document.getElementById('displayClientKey'),
+      displayRedirectUri: document.getElementById('displayRedirectUri'),
+      displayExchangeUrl: document.getElementById('displayExchangeUrl'),
+      btnOneClickTikTok: document.getElementById('btnOneClickTikTok'),
+      btnTestLocalGate: document.getElementById('btnTestLocalGate'),
+      loginLinkedUser: document.getElementById('loginLinkedUser'),
+      loginSourceBadge: document.getElementById('loginSourceBadge'),
+      loginUserField: document.getElementById('loginUserField'),
+      loginPassword: document.getElementById('loginPassword'),
+      togglePassBtn: document.getElementById('togglePassBtn'),
+      btnDoLogin: document.getElementById('btnDoLogin'),
+      btnSwitchAccount: document.getElementById('btnSwitchAccount'),
+      dashAvatar: document.getElementById('dashAvatar'),
+      dashVerified: document.getElementById('dashVerified'),
+      dashNickname: document.getElementById('dashNickname'),
+      dashHandle: document.getElementById('dashHandle'),
+      dashBio: document.getElementById('dashBio'),
+      dashFollowing: document.getElementById('dashFollowing'),
+      dashFollowers: document.getElementById('dashFollowers'),
+      dashLikes: document.getElementById('dashLikes'),
+      btnLogout: document.getElementById('btnLogout'),
+      openConfigBtn: document.getElementById('openConfigBtn'),
+      configModal: document.getElementById('configModal'),
+      cfgRedirectUri: document.getElementById('cfgRedirectUri'),
+      cfgExchangeUrl: document.getElementById('cfgExchangeUrl'),
+      cfgScope: document.getElementById('cfgScope'),
+      closeConfigBtn: document.getElementById('closeConfigBtn'),
+      saveConfigBtn: document.getElementById('saveConfigBtn')
+    };
+
+    let toastTimer = null;
+    function notify(msg, type = 'info') {
+      const icons = {
+        info: 'fa-solid fa-circle-info',
+        ok: 'fa-solid fa-circle-check',
+        warn: 'fa-solid fa-triangle-exclamation',
+        err: 'fa-solid fa-circle-xmark'
+      };
+      el.toastIcon.className = icons[type] || icons.info;
+      el.toastText.textContent = msg;
+      el.toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.toast.classList.remove('show'), 3000);
+    }
+
+    function formatCompact(n) {
+      const num = Number(n) || 0;
+      if (num >= 1e9) return (num / 1e9).toFixed(1).replace(/\.0$/, '') + 'B';
+      if (num >= 1e6) return (num / 1e6).toFixed(1).replace(/\.0$/, '') + 'M';
+      if (num >= 1e3) return (num / 1e3).toFixed(1).replace(/\.0$/, '') + 'K';
+      return String(num);
+    }
+
+    function avatarSvg(label) {
+      const ch = (label || 'T')[0].toUpperCase();
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160">
+        <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#00f2fe"/><stop offset="100%" stop-color="#ff0050"/></linearGradient></defs>
+        <rect width="160" height="160" rx="80" fill="#141418"/>
+        <circle cx="80" cy="80" r="68" fill="none" stroke="url(#g)" stroke-width="5"/>
+        <text x="80" y="96" text-anchor="middle" fill="#fff" font-family="Inter, sans-serif" font-size="54" font-weight="700">${ch}</text>
+      </svg>`;
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    }
+
+    function randomBase64Url(byteLen = 32) {
+      const arr = new Uint8Array(byteLen);
+      crypto.getRandomValues(arr);
+      return btoa(String.fromCharCode(...arr))
+        .replace(/\+/g, '-')
+        .replace(/\//g, '_')
+        .replace(/=+$/, '');
+    }
+
+    async function sha256Base64Url(plain) {
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(plain));
+      return btoa(String.fromCharCode(...new Uint8Array(buf)))
+        .replace(/\+/g, '-')
+        .replace(/\//g, '_')
+        .replace(/=+$/, '');
+    }
+
+    function updateMetaChips() {
+      el.displayClientKey.textContent = TIKTOK_CLIENT_KEY;
+      el.displayRedirectUri.textContent = state.redirectUri;
+      el.displayExchangeUrl.textContent = state.exchangeUrl || 'No configurado';
+    }
+
+    function renderScreens() {
+      el.screenRegister.classList.remove('active');
+      el.screenLogin.classList.remove('active');
+      el.screenDashboard.classList.remove('active');
+
+      el.pill1.className = 'pill';
+      el.pill2.className = 'pill';
+      el.pill3.className = 'pill';
+
+      if (!state.user) {
+        el.screenRegister.classList.add('active');
+        el.pill1.classList.add('active');
+      } else if (!state.loggedIn) {
+        el.screenLogin.classList.add('active');
+        el.pill1.classList.add('done');
+        el.pill2.classList.add('active');
+        el.loginLinkedUser.textContent = state.profile?.handle || state.user;
+        el.loginUserField.value = state.profile?.handle || state.user;
+        el.loginSourceBadge.textContent = state.profile?.source || 'OAuth';
+      } else {
+        el.screenDashboard.classList.add('active');
+        el.pill1.classList.add('done');
+        el.pill2.classList.add('done');
+        el.pill3.classList.add('active');
+
+        const p = state.profile || {
+          nickname: state.user,
+          handle: state.user,
+          avatar: avatarSvg(state.user),
+          bio: 'Cuenta vinculada.',
+          followers: 0,
+          following: 0,
+          likes: 0,
+          verified: false
+        };
+        el.dashNickname.textContent = p.nickname;
+        el.dashHandle.textContent = p.handle;
+        el.dashBio.textContent = p.bio;
+        el.dashFollowing.textContent = formatCompact(p.following);
+        el.dashFollowers.textContent = formatCompact(p.followers);
+        el.dashLikes.textContent = formatCompact(p.likes);
+        el.dashVerified.style.display = p.verified ? 'grid' : 'none';
+        el.dashAvatar.onerror = () => {
+          el.dashAvatar.src = avatarSvg(p.nickname);
+        };
+        el.dashAvatar.src = p.avatar;
+      }
+    }
+
+    function saveLinkedAccount(userId, profileObj) {
+      state.user = userId;
+      state.profile = profileObj;
+      state.loggedIn = false;
+      localStorage.setItem(KEYS.user, userId);
+      localStorage.setItem(KEYS.profile, JSON.stringify(profileObj));
+      renderScreens();
+    }
+
+    el.btnOneClickTikTok.addEventListener('click', async () => {
+      if (!state.redirectUri.startsWith('https://')) {
+        notify('Configura una Redirect URI con https:// en Ajustes', 'warn');
+        el.openConfigBtn.click();
+        return;
+      }
+
+      const oauthState = randomBase64Url(24);
+      const codeVerifier = randomBase64Url(48);
+      const codeChallenge = await sha256Base64Url(codeVerifier);
+
+      sessionStorage.setItem(KEYS.state, oauthState);
+      sessionStorage.setItem(KEYS.verifier, codeVerifier);
+
+      const params = new URLSearchParams({
+        client_key: TIKTOK_CLIENT_KEY,
+        response_type: 'code',
+        scope: state.scope,
+        redirect_uri: state.redirectUri,
+        state: oauthState,
+        code_challenge: codeChallenge,
+        code_challenge_method: 'S256'
+      });
+
+      window.location.href = `${AUTH_URL}?${params.toString()}`;
+    });
+
+    el.btnTestLocalGate.addEventListener('click', () => {
+      const demoUser = 'tiktok_user';
+      saveLinkedAccount(demoUser, {
+        nickname: 'Cuenta TikTok (Demo)',
+        handle: '@' + demoUser,
+        avatar: avatarSvg(demoUser),
+        bio: 'Vista previa local sin backend configurado.',
+        followers: 1240,
+        following: 185,
+        likes: 9800,
+        verified: false,
+        source: 'Demo local'
+      });
+      notify('Login desbloqueado en modo demo', 'ok');
+    });
+
+    async function handleOAuthCallbackIfPresent() {
+      const params = new URLSearchParams(window.location.search);
+      const code = params.get('code');
+      const returnedState = params.get('state');
+      const error = params.get('error');
+
+      if (!code && !error) return;
+
+      window.history.replaceState({}, document.title, window.location.pathname);
+
+      if (error) {
+        notify('Autorización cancelada: ' + (params.get('error_description') || error), 'err');
+        return;
+      }
+
+      const expectedState = sessionStorage.getItem(KEYS.state);
+      const verifier = sessionStorage.getItem(KEYS.verifier) || '';
+      sessionStorage.removeItem(KEYS.state);
+      sessionStorage.removeItem(KEYS.verifier);
+
+      if (!expectedState || returnedState !== expectedState) {
+        notify('Error de validación state (CSRF)', 'err');
+        return;
+      }
+
+      if (!state.exchangeUrl) {
+        saveLinkedAccount('oauth_code_user', {
+          nickname: 'Código recibido de TikTok',
+          handle: '@tiktok_oauth',
+          avatar: avatarSvg('T'),
+          bio: 'Se recibió el code de autorización. Configura tu Exchange URL en Ajustes para intercambiarlo por el perfil real.',
+          followers: 0,
+          following: 0,
+          likes: 0,
+          verified: false,
+          source: 'Code OK (sin backend)'
+        });
+        notify('Código recibido. Configura tu Exchange URL para datos reales.', 'warn');
+        return;
+      }
+
+      el.btnOneClickTikTok.disabled = true;
+      el.btnTestLocalGate.disabled = true;
+      try {
+        notify('Intercambiando código con tu servidor...', 'info');
+        const res = await fetch(state.exchangeUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            code,
+            code_verifier: verifier,
+            redirect_uri: state.redirectUri
+          })
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        const u = data.user || data.data?.user || data;
+
+        const handle = u.username
+          ? '@' + String(u.username).replace(/^@+/, '')
+          : (u.open_id ? `ID: ${u.open_id}` : '@tiktok_user');
+
+        saveLinkedAccount(u.open_id || handle, {
+          nickname: u.display_name || u.nickname || 'Usuario TikTok',
+          handle,
+          avatar: u.avatar_large_url || u.avatar_url || avatarSvg(u.display_name || 'T'),
+          bio: u.bio_description || 'Perfil conectado vía TikTok Login Kit.',
+          followers: Number(u.follower_count ?? 0),
+          following: Number(u.following_count ?? 0),
+          likes: Number(u.likes_count ?? 0),
+          verified: Boolean(u.is_verified),
+          source: 'TikTok OAuth'
+        });
+        notify('Cuenta de TikTok vinculada. Login habilitado.', 'ok');
+      } catch (err) {
+        notify('Error en exchange: ' + err.message, 'err');
+      } finally {
+        el.btnOneClickTikTok.disabled = false;
+        el.btnTestLocalGate.disabled = false;
+      }
+    }
+
+    el.togglePassBtn.addEventListener('click', () => {
+      const hidden = el.loginPassword.type === 'password';
+      el.loginPassword.type = hidden ? 'text' : 'password';
+      el.togglePassBtn.innerHTML = hidden
+        ? '<i class="fa-solid fa-eye-slash"></i>'
+        : '<i class="fa-solid fa-eye"></i>';
+    });
+
+    el.btnDoLogin.addEventListener('click', () => {
+      if (!state.user) {
+        notify('Primero vincula tu cuenta de TikTok', 'warn');
+        renderScreens();
+        return;
+      }
+      if (el.loginPassword.value.trim().length < 4) {
+        notify('Ingresa una contraseña de al menos 4 caracteres', 'warn');
+        el.loginPassword.focus();
+        return;
+      }
+      state.loggedIn = true;
+      el.loginPassword.value = '';
+      notify('Sesión iniciada', 'ok');
+      renderScreens();
+    });
+
+    el.btnSwitchAccount.addEventListener('click', () => {
+      state.loggedIn = false;
+      state.user = '';
+      state.profile = null;
+      localStorage.removeItem(KEYS.user);
+      localStorage.removeItem(KEYS.profile);
+      notify('Cuenta desvinculada', 'info');
+      renderScreens();
+    });
+
+    el.btnLogout.addEventListener('click', () => {
+      state.loggedIn = false;
+      notify('Sesión cerrada', 'info');
+      renderScreens();
+    });
+
+    el.openConfigBtn.addEventListener('click', () => {
+      el.cfgRedirectUri.value = state.redirectUri;
+      el.cfgExchangeUrl.value = state.exchangeUrl;
+      el.cfgScope.value = state.scope;
+      el.configModal.classList.add('open');
+    });
+
+    el.closeConfigBtn.addEventListener('click', () => {
+      el.configModal.classList.remove('open');
+    });
+
+    el.saveConfigBtn.addEventListener('click', () => {
+      const redir = el.cfgRedirectUri.value.trim();
+      const exch = el.cfgExchangeUrl.value.trim();
+      const sc = el.cfgScope.value.trim() || 'user.info.basic';
+
+      if (!redir) {
+        notify('La Redirect URI no puede estar vacía', 'warn');
+        return;
+      }
+
+      state.redirectUri = redir;
+      state.exchangeUrl = exch;
+      state.scope = sc;
+
+      localStorage.setItem(KEYS.redirectUri, redir);
+      if (exch) localStorage.setItem(KEYS.exchangeUrl, exch);
+      else localStorage.removeItem(KEYS.exchangeUrl);
+      localStorage.setItem(KEYS.scope, sc);
+
+      updateMetaChips();
+      el.configModal.classList.remove('open');
+      notify('Ajustes guardados', 'ok');
+    });
+
+    updateMetaChips();
+    renderScreens();
+    handleOAuthCallbackIfPresent();
+  </script>
+</body>
+</html>
